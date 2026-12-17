@@ -1,0 +1,4 @@
+title = "HourTag gitleaks config"
+
+[extend]
+useDefault = true
