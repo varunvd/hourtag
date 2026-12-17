@@ -4,13 +4,51 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HourTag</title>
+    <link rel="stylesheet" href="@/ui/theme.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <main>
-      <h1>HourTag</h1>
-      <p class="tagline">See every price in hours of your life.</p>
-      <p id="example"></p>
+      <header class="brand">
+        <span class="logo" aria-hidden="true">⏳</span>
+        <div>
+          <h1>HourTag</h1>
+          <p class="tagline">See every price in hours of your life.</p>
+        </div>
+      </header>
+
+      <section id="setup" class="panel" hidden>
+        <p>Tell HourTag roughly what you earn and prices turn into hours of work.</p>
+        <button type="button" class="ht-btn" id="setup-btn">Set my pay</button>
+      </section>
+
+      <section id="summary" class="panel" hidden>
+        <p class="rate" id="rate"></p>
+        <p class="ht-hint" id="detail"></p>
+        <button type="button" class="ht-btn secondary small" id="edit-btn">Edit pay</button>
+      </section>
+
+      <section class="toggles" aria-label="Display">
+        <label class="ht-switch" id="site-row" hidden>
+          <span>On <strong id="site-name"></strong></span>
+          <input type="checkbox" id="site-on" role="switch" />
+        </label>
+        <label class="ht-switch">
+          <span>Show badges</span>
+          <input type="checkbox" id="badges-on" role="switch" />
+        </label>
+        <label class="ht-switch">
+          <span>Reality-check lines <span class="ht-hint">“that's 3 Fridays”</span></span>
+          <input type="checkbox" id="reality-on" role="switch" />
+        </label>
+      </section>
+
+      <footer class="ht-hint">
+        🔒 Stays on this device ·
+        <a href="https://github.com/varunvd/hourtag/blob/main/docs/privacy.md" target="_blank"
+          >Privacy</a
+        >
+      </footer>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>

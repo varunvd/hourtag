@@ -9,7 +9,8 @@ export default defineConfig({
   manifest: ({ browser }) => ({
     name: 'HourTag',
     description: 'See every price in hours of your life.',
-    permissions: ['storage'],
+    // storage: pay and prefs, locally. activeTab: lets the popup read the current site's name.
+    permissions: ['storage', 'activeTab'],
     action: { default_title: 'HourTag' },
     ...(browser === 'firefox'
       ? {

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="manifest.open_in_tab" content="true" />
+    <title>HourTag settings</title>
+    <link rel="stylesheet" href="@/ui/theme.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="card">
+      <header>
+        <p class="eyebrow" id="eyebrow">HourTag settings</p>
+        <h1>What's an hour of your life worth?</h1>
+        <p class="lede">
+          Tell HourTag roughly what you take home. Every price you see while shopping becomes the
+          hours of work it costs.
+        </p>
+      </header>
+
+      <form id="pay-form" novalidate>
+        <label class="ht-field">
+          <span>Your currency</span>
+          <select id="currency" class="ht-input"></select>
+        </label>
+
+        <div class="tabs" role="tablist" aria-label="How to enter your pay">
+          <button type="button" role="tab" id="tab-band" aria-controls="panel-band">
+            Pick a range
+          </button>
+          <button type="button" role="tab" id="tab-exact" aria-controls="panel-exact">
+            Exact pay
+          </button>
+        </div>
+
+        <section id="panel-band" role="tabpanel" aria-labelledby="tab-band">
+          <p class="ht-hint">Monthly take-home pay. A rough range is plenty.</p>
+          <div id="bands" class="bands" role="radiogroup" aria-label="Monthly take-home pay"></div>
+          <p id="no-bands" class="ht-hint" hidden>
+            No ranges for this currency yet. Please use “Exact pay”.
+          </p>
+        </section>
+
+        <section id="panel-exact" role="tabpanel" aria-labelledby="tab-exact" hidden>
+          <div class="row">
+            <label class="ht-field grow">
+              <span>Pay</span>
+              <input
+                id="amount"
+                class="ht-input"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="any"
+                placeholder="15000"
+              />
+            </label>
+            <label class="ht-field">
+              <span>per</span>
+              <select id="period" class="ht-input">
+                <option value="hour">hour</option>
+                <option value="month" selected>month</option>
+                <option value="year">year</option>
+              </select>
+            </label>
+          </div>
+          <p class="ht-hint">Take-home is best. If you enter gross pay, add your tax rate below.</p>
+        </section>
+
+        <details id="more">
+          <summary>Hours and tax (optional)</summary>
+          <div class="row">
+            <label class="ht-field grow">
+              <span>Hours per week</span>
+              <input
+                id="hpw"
+                class="ht-input"
+                type="number"
+                inputmode="decimal"
+                min="1"
+                max="168"
+                step="any"
+                placeholder="40"
+              />
+            </label>
+            <label class="ht-field grow" id="tax-field">
+              <span>Income tax %</span>
+              <input
+                id="tax"
+                class="ht-input"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="99"
+                step="any"
+                placeholder="0"
+              />
+            </label>
+          </div>
+          <p class="ht-hint">
+            Leave tax empty if you pay none on your salary, as in the UAE, or if you entered
+            take-home pay.
+          </p>
+        </details>
+
+        <output id="preview" class="preview" aria-live="polite"></output>
+
+        <div class="actions">
+          <button type="submit" class="ht-btn" id="save">Save</button>
+          <span id="saved" class="saved" role="status"></span>
+        </div>
+      </form>
+
+      <footer>
+        <p>
+          🔒 Your pay stays on this device. No account, no analytics, no tracking.
+          <a href="https://github.com/varunvd/hourtag/blob/main/docs/privacy.md" target="_blank"
+            >Privacy</a
+          >
+        </p>
+        <p class="ht-hint">
+          Exchange rates by
+          <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener"
+            >ExchangeRate-API</a
+          >, with a backup from the free currency-api.
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
