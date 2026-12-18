@@ -14,14 +14,17 @@ export default defineConfig({
     name: 'HourTag',
     description: 'See every price in hours of your life.',
     // storage: pay and prefs, locally. activeTab: lets the popup read the current site's name.
-    permissions: ['storage', 'activeTab'],
+    // scripting: runs HourTag on shops the user switches on, one site at a time.
+    permissions: ['storage', 'activeTab', 'scripting'],
+    // Asked for only when the user clicks "Enable on this site", and only for that site.
+    optional_host_permissions: ['https://*/*', 'http://*/*'],
     action: { default_title: 'HourTag' },
     ...(browser === 'firefox'
       ? {
           browser_specific_settings: {
             gecko: {
               id: 'hourtag@varunvd.github.io',
-              strict_min_version: '140.0',
+              strict_min_version: '142.0',
               // HourTag collects nothing; AMO requires this to be declared.
               data_collection_permissions: { required: ['none'] },
             },

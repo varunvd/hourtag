@@ -40,17 +40,44 @@ export function isStruck(el: Element): boolean {
   return false;
 }
 
-function isSkippable(el: Element): boolean {
+/** Text only meant for screen readers (the visible copy sits next to it). */
+const SCREEN_READER_ONLY =
+  /(?:^|\s)(?:a-offscreen|sr-only|visually-?hidden|screen-?reader[\w-]*|[\w-]*screen-reader-only|offscreen)(?:\s|$)/i;
+
+/** Filters, sliders and menus are not products, e.g. "Under $25.00". */
+const NOT_PRODUCT_AREA =
+  'label, nav, [role="navigation"], [role="slider"], [role="menu"], [role="listbox"], [role="option"]';
+
+export function isScreenReaderOnly(el: Element): boolean {
+  const cls = el.getAttribute('class');
+  return !!cls && SCREEN_READER_ONLY.test(cls);
+}
+
+export function isSkippable(el: Element): boolean {
   if (SKIP_TAGS.has(el.tagName.toUpperCase())) return true;
+  if (isScreenReaderOnly(el)) return true;
   if (
-    el.closest(`${BADGE_TAG}, [contenteditable=""], [contenteditable="true"], [aria-hidden="true"]`)
+    el.closest(`${BADGE_TAG}, [contenteditable=""], [contenteditable="true"], ${NOT_PRODUCT_AREA}`)
   ) {
     return true;
   }
   return false;
 }
 
-function isVisible(el: Element): boolean {
+/** "(AED 3.50 / count)" style unit prices: judged by the text right after the price. */
+const UNIT_AFTER =
+  /^\s*\)?\s*(?:\/|per\b)\s*(?:\d+\s*)?(?:g|kg|ml|l|oz|fl oz|lb|count|ct|unit|item|piece|pc|each|sheet|load)\b/i;
+
+export function isUnitPrice(el: Element): boolean {
+  const parent = el.parentElement;
+  if (!parent) return false;
+  const around = cleanText(parent);
+  const own = cleanText(el);
+  const at = around.indexOf(own);
+  return at >= 0 && UNIT_AFTER.test(around.slice(at + own.length, at + own.length + 30));
+}
+
+export function isVisible(el: Element): boolean {
   if (el.closest('[hidden]')) return false;
   const check = (el as Element & { checkVisibility?: (o?: object) => boolean }).checkVisibility;
   if (typeof check === 'function') {
@@ -67,7 +94,7 @@ function hasWords(rest: string): boolean {
   return /\p{L}{3,}/u.test(rest);
 }
 
-function cleanText(el: Element): string {
+export function cleanText(el: Element): string {
   return (el.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
@@ -121,7 +148,8 @@ export function scanGeneric(root: ParentNode, ctx: ScanContext): FoundPrice[] {
     n = walker.nextNode(), count++
   ) {
     const parent = n.parentElement;
-    if (!parent || isSkippable(parent)) continue;
+    // A struck-through start means an old price, whatever the climb finds above it.
+    if (!parent || isSkippable(parent) || isStruck(parent)) continue;
     const found = priceElementFor(parent, ctx);
     if (!found || claimed.has(found.el)) continue;
     // Skip if an ancestor or descendant of this element is already a price we handled.
@@ -129,7 +157,7 @@ export function scanGeneric(root: ParentNode, ctx: ScanContext): FoundPrice[] {
     claimed.add(found.el);
     if (ctx.seen.get(found.el) === found.text) continue;
     if (NOT_A_PRICE.test(found.text) || found.amount <= 0) continue;
-    if (isStruck(found.el) || !isVisible(found.el)) continue;
+    if (isStruck(found.el) || isUnitPrice(found.el) || !isVisible(found.el)) continue;
     out.push(found);
   }
   return out;

@@ -19,6 +19,18 @@ const INSIDE_TAGS = new Set(['TD', 'TH', 'LI', 'DD', 'DT']);
 const CHUNK = 40;
 const SLICE_MS = 8;
 
+/** The biggest type used inside the price element (the digits may sit in a styled child). */
+function fontSize(el: Element): number {
+  const view = el.ownerDocument.defaultView;
+  if (!view) return 0;
+  let max = parseFloat(view.getComputedStyle(el).fontSize) || 0;
+  const inner = el.querySelectorAll('*');
+  for (let i = 0; i < inner.length && i < 12; i++) {
+    max = Math.max(max, parseFloat(view.getComputedStyle(inner[i]!).fontSize) || 0);
+  }
+  return max;
+}
+
 export interface EngineSettings {
   pay: PaySettings | null;
   prefs: Prefs;
@@ -40,7 +52,9 @@ export class Engine {
   private lastRun = 0;
   private rates: { table: RateTable | null; stale: boolean } | null = null;
   private ratesRequested = false;
-  private primaryShown = false;
+  /** The page's main price: the largest price matching the structured main price. */
+  private primary: { el: Element; size: number } | null = null;
+  private lastFound = new Map<Element, FoundPrice>();
   private queue: FoundPrice[] = [];
   private draining = false;
 
@@ -86,7 +100,8 @@ export class Engine {
     for (const host of this.badges.values()) host.remove();
     this.badges.clear();
     this.seen = new WeakMap();
-    this.primaryShown = false;
+    this.primary = null;
+    this.lastFound.clear();
     removeTooltip();
   }
 
@@ -175,9 +190,11 @@ export class Engine {
         const chunk = this.queue.splice(0, CHUNK).filter((f) => f.el.isConnected);
         // Read phase first (styles), then write phase (DOM), so the browser lays out once.
         const themes = chunk.map((f) => (this.badges.has(f.el) ? null : themeFor(f.el)));
+        const sizes = chunk.map((f) => (f.primary ? fontSize(f.el) : 0));
         chunk.forEach((f, i) => {
           if (this.badges.size >= MAX_BADGES && !this.badges.has(f.el)) return;
           if (this.show(f, themes[i] ?? 'light') === 'need-rates') needRates = true;
+          else if (f.primary) this.considerPrimary(f.el, sizes[i] ?? 0);
         });
       }
       if (needRates) void this.loadRates();
@@ -185,6 +202,17 @@ export class Engine {
       else this.draining = false;
     };
     slice();
+  }
+
+  /** Move the reality line to this price if it is the biggest main-price match so far. */
+  private considerPrimary(el: Element, size: number): void {
+    if (this.primary && (this.primary.el === el || size <= this.primary.size)) return;
+    const previous = this.primary?.el;
+    this.primary = { el, size };
+    for (const target of [previous, el]) {
+      const f = target && this.lastFound.get(target);
+      if (f && target.isConnected) this.show(f, 'light');
+    }
   }
 
   private async loadRates(): Promise<void> {
@@ -208,10 +236,11 @@ export class Engine {
       return this.ratesRequested ? 'skip' : 'need-rates';
     }
     this.seen.set(f.el, f.text);
+    this.lastFound.set(f.el, f);
     const hpw = hoursPerWeekOf(pay);
     const hours = hoursFor(min, rate)!;
     const work = describeWork(hours, hpw);
-    const isPrimary = !!f.primary && !this.primaryShown;
+    const isPrimary = this.primary?.el === f.el;
     const view = this.view(f, pay, rate, min, max, isPrimary);
     let host = this.badges.get(f.el);
     if (!host) {
@@ -221,7 +250,7 @@ export class Engine {
       this.badges.set(f.el, host);
       this.options.onPriceShown?.(work.hours, f);
     }
-    if (isPrimary) this.primaryShown = true;
+    host.toggleAttribute('data-main', isPrimary);
     renderBadge(host, view);
     return 'ok';
   }

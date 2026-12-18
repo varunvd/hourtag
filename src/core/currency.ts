@@ -44,6 +44,11 @@ const FIXED: Record<string, CurrencyCode> = {
   'ر.ع': 'OMR',
   'ج.م': 'EGP',
   US$: 'USD',
+  'US $': 'USD', // eBay
+  'AU $': 'AUD',
+  'C $': 'CAD',
+  // U+20C3 UAE DIRHAM SIGN (Unicode 17, 2025); most sites still draw it with an icon font.
+  '\u20C3': 'AED',
   C$: 'CAD',
   CA$: 'CAD',
   A$: 'AUD',

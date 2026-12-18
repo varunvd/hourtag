@@ -28,11 +28,23 @@
         <button type="button" class="ht-btn secondary small" id="edit-btn">Edit pay</button>
       </section>
 
+      <section id="site-access" class="panel" hidden>
+        <p>HourTag isn't switched on for <strong id="access-host"></strong>.</p>
+        <button type="button" class="ht-btn small" id="enable-site">Enable on this site</button>
+        <p class="ht-hint access-hint">
+          Your browser will ask to let HourTag read this one site. Nothing is sent anywhere.
+        </p>
+      </section>
+
       <section class="toggles" aria-label="Display">
         <label class="ht-switch" id="site-row" hidden>
           <span>On <strong id="site-name"></strong></span>
           <input type="checkbox" id="site-on" role="switch" />
         </label>
+        <p class="ht-hint remove-row" id="remove-row" hidden>
+          You added this site.
+          <button type="button" class="link" id="remove-site">Remove access</button>
+        </p>
         <label class="ht-switch">
           <span>Show badges</span>
           <input type="checkbox" id="badges-on" role="switch" />

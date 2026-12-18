@@ -9,7 +9,7 @@ export interface FoundPrice {
   /** Upper end for ranges such as "AED 100 – 250". */
   max?: number;
   currency: CurrencyCode;
-  /** The page's main product price (from structured data): gets the reality line. */
+  /** Matches the page's main price from structured data (the biggest such one gets the reality line). */
   primary?: boolean;
 }
 

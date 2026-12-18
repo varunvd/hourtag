@@ -30,7 +30,9 @@ function typesOf(node: Record<string, unknown>): string[] {
 }
 
 function offerPrice(offer: Record<string, unknown>): StructuredPrice | null {
-  const spec = offer.priceSpecification as Record<string, unknown> | undefined;
+  let spec = offer.priceSpecification as Record<string, unknown> | undefined;
+  // A strikethrough spec is the old price, never what you pay.
+  if (spec && /strikethrough|listprice|msrp/i.test(String(spec.priceType ?? ''))) spec = undefined;
   const currency = offer.priceCurrency ?? spec?.priceCurrency;
   if (!isCurrencyCode(currency)) return null;
   const price = num(offer.price) ?? num(spec?.price);

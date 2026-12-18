@@ -26,7 +26,10 @@
     "test:watch": "vitest",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test",
     "postinstall": "wxt prepare",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "build:e2e": "HOURTAG_E2E=1 wxt build",
+    "test:e2e": "playwright test",
+    "lint:firefox": "web-ext lint -s dist/firefox-mv3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -38,6 +41,7 @@
     "typescript": "~6.0",
     "typescript-eslint": "^8.76.0",
     "vitest": "^5.1.2",
+    "web-ext": "^10.10.0",
     "wxt": "^0.21.5"
   }
 }

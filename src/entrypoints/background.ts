@@ -3,6 +3,7 @@
 import { fetchJson, getRates, type RatesResult } from '@/core/rates';
 import { isHourTagMessage } from '@/lib/messages';
 import { ratesItem } from '@/lib/storage';
+import { injectInto, syncUserSites } from '@/lib/userSites';
 
 let inFlight: Promise<RatesResult> | null = null;
 
@@ -23,7 +24,16 @@ export default defineBackground(() => {
     if (reason === 'install') {
       void browser.tabs.create({ url: browser.runtime.getURL('/options.html?welcome=1') });
     }
+    void syncUserSites();
   });
+
+  // Sites the user switched on from the popup. Runs here, not in the popup, because Firefox
+  // closes the popup while its permission prompt is open.
+  browser.runtime.onStartup.addListener(() => void syncUserSites());
+  browser.permissions.onAdded.addListener(({ origins = [] }) => {
+    void syncUserSites().then(() => injectInto(origins));
+  });
+  browser.permissions.onRemoved.addListener(() => void syncUserSites());
 
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // Only our own extension pages and content scripts can reach this listener.

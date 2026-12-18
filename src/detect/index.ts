@@ -2,6 +2,7 @@
  * Detection pipeline, in order: JSON-LD, microdata, Open Graph (page currency and main price),
  * then a site adapter, then the generic scanner.
  */
+import { ADAPTERS } from './adapters';
 import { scanGeneric } from './generic';
 import { mainStructuredPrice, readMicrodata, type StructuredPrice } from './structured';
 import type { FoundPrice, ScanContext, SiteAdapter } from './types';
@@ -9,15 +10,8 @@ import type { FoundPrice, ScanContext, SiteAdapter } from './types';
 export { BADGE_TAG } from './generic';
 export type { FoundPrice, ScanContext, SiteAdapter } from './types';
 
-const adapters: SiteAdapter[] = [];
-
-/** Register a site adapter (called by src/detect/adapters/index.ts). */
-export function registerAdapter(a: SiteAdapter): void {
-  adapters.push(a);
-}
-
 export function adapterFor(hostname: string): SiteAdapter | undefined {
-  return adapters.find((a) => a.matches(hostname));
+  return ADAPTERS.find((a) => a.matches(hostname.toLowerCase()));
 }
 
 export interface PageInfo {
@@ -56,13 +50,13 @@ export function detect(root: ParentNode, page: PageInfo, ctx: ScanContext): Foun
   if (page.adapter) for (const f of page.adapter.find(root, ctx)) add(f);
   if (!page.adapter?.exclusive) for (const f of scanGeneric(root, ctx)) add(f);
 
-  // Mark the first price that matches the structured main price as the page's main price.
+  // Prices matching the structured main price are candidates for the page's main price; the
+  // engine picks the biggest one on screen (carousels often repeat the same price in small type).
   const main = page.main;
   if (main) {
-    const primary = results.find(
-      (r) => r.currency === main.currency && near(r.amount, main.amount),
-    );
-    if (primary) primary.primary = true;
+    for (const r of results) {
+      if (r.currency === main.currency && near(r.amount, main.amount)) r.primary = true;
+    }
   }
   return results;
 }
