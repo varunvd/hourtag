@@ -1,10 +1,14 @@
 import { defineConfig } from 'wxt';
+import { E2E_MATCHES } from './src/lib/sites';
+
+// End-to-end test builds also run on local fixture pages; they go to a separate folder
+// so they can never end up in a store zip.
+const e2e = process.env.HOURTAG_E2E === '1';
 
 // One codebase, three stores: Chrome and Edge (MV3) and Firefox (MV3).
-// Permissions are kept to the minimum; store host access is added per adapter in later milestones.
 export default defineConfig({
   srcDir: 'src',
-  outDir: 'dist',
+  outDir: e2e ? 'dist-e2e' : 'dist',
   manifestVersion: 3,
   manifest: ({ browser }) => ({
     name: 'HourTag',
@@ -25,6 +29,13 @@ export default defineConfig({
         }
       : {}),
   }),
+  hooks: {
+    'build:manifestGenerated': (_wxt, manifest) => {
+      if (!e2e) return;
+      for (const cs of manifest.content_scripts ?? []) cs.matches?.push(...E2E_MATCHES);
+      manifest.host_permissions = [...(manifest.host_permissions ?? []), ...E2E_MATCHES];
+    },
+  },
   zip: {
     artifactTemplate: 'hourtag-{{version}}-{{browser}}.zip',
     sourcesTemplate: 'hourtag-{{version}}-sources.zip',
