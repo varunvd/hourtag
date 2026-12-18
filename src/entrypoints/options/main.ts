@@ -5,6 +5,7 @@ import { realityCheck } from '@/core/reality';
 import { examplePrice, guessCurrency, sanitizePay } from '@/core/settings';
 import { loadPay, savePay } from '@/lib/storage';
 import { bandLabel, currencyName, formatMoney } from '@/ui/format';
+import { applyTheme } from '@/ui/theme';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -177,4 +178,5 @@ form.addEventListener('submit', async (e) => {
   saved.textContent = 'Saved ✓ Now go shopping (or don’t).';
 });
 
+void applyTheme();
 void init();

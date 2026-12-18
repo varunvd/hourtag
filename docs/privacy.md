@@ -1,16 +1,21 @@
 # HourTag privacy policy (draft)
 
-_Last updated: 17 December 2026_
+_Last updated: 18 December 2026_
 
 HourTag converts prices on web pages into hours of work. It is built to know as little about you as possible.
 
 ## What HourTag stores
 
 - Your pay settings (a pay band or exact pay, currency, optional hours per week and after-tax percentage).
-- Your display preferences (sites where HourTag is off, hide badges, reality-check lines).
-- A weekly total of the hours of prices you looked at, kept for a few weeks for the popup summary.
+- Your display preferences (sites where HourTag is off, hide badges, reality-check lines, theme).
+- A weekly tally for the popup summary: for each of the last 14 days, the total hours, how many prices you saw, and the single priciest one (its price, its hours and the site name, e.g. "amazon.ae"). No page addresses and no product names. Older days are deleted automatically. You can clear the tally from the popup or switch it off.
+- A cached copy of public exchange rates.
 
 All of this is kept in your browser's local extension storage. It is never sent anywhere, and uninstalling HourTag deletes it.
+
+## The share card
+
+"Make a share card" draws an image on your device. It shows hours only: no prices, no pay and no site names. Nothing is uploaded; you choose whether to download or copy it.
 
 ## What HourTag sends
 

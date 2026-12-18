@@ -5,9 +5,11 @@ import { storage } from 'wxt/utils/storage';
 import type { PaySettings } from '@/core/hours';
 import type { CachedRates } from '@/core/rates';
 import { type Prefs, sanitizePay, sanitizePrefs } from '@/core/settings';
+import { recordSeen, sanitizeStats, type SeenEntry, type Stats } from '@/core/stats';
 
 const payItem = storage.defineItem<unknown>('local:pay');
 const prefsItem = storage.defineItem<unknown>('local:prefs');
+const statsItem = storage.defineItem<unknown>('local:stats');
 export const ratesItem = storage.defineItem<CachedRates>('local:rates');
 
 export async function loadPay(): Promise<PaySettings | null> {
@@ -34,4 +36,25 @@ export function watchPay(cb: (pay: PaySettings | null) => void): () => void {
 
 export function watchPrefs(cb: (prefs: Prefs) => void): () => void {
   return prefsItem.watch((v) => cb(sanitizePrefs(v)));
+}
+
+export async function loadStats(): Promise<Stats> {
+  return sanitizeStats(await statsItem.getValue());
+}
+
+export async function clearStats(): Promise<void> {
+  await statsItem.removeValue();
+}
+
+let statsWrite: Promise<void> = Promise.resolve();
+
+/** Adds to the weekly tally. Writes are queued so batches from several tabs never overwrite each other. */
+export function addSeen(entries: SeenEntry[], now = new Date()): Promise<void> {
+  statsWrite = statsWrite
+    .then(async () => {
+      if (!(await loadPrefs()).keepStats) return;
+      await statsItem.setValue(recordSeen(await loadStats(), entries, now));
+    })
+    .catch(() => {});
+  return statsWrite;
 }

@@ -93,6 +93,10 @@ export function createBadge(doc: Document, theme: 'dark' | 'light'): HTMLElement
   host.addEventListener('focus', () => tooltip.show(host));
   host.addEventListener('mouseleave', () => tooltip.hide());
   host.addEventListener('blur', () => tooltip.hide());
+  // Hover content must be dismissible without moving the pointer (WCAG 1.4.13).
+  host.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') tooltip.hide();
+  });
   return host;
 }
 

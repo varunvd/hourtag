@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- HourTag mark: a price tag whose label is a clock. Original artwork, MIT licensed. -->
+  <path
+    d="M48 18h56a16 16 0 0 1 16 16v60a16 16 0 0 1-16 16H48a10 10 0 0 1-7.5-3.4L10.7 70.5a10 10 0 0 1 0-13L40.5 21.4A10 10 0 0 1 48 18z"
+    fill="#0f766e"
+  />
+  <circle cx="31" cy="64" r="7" fill="#ccfbf1" />
+  <circle cx="80" cy="64" r="28" fill="#ffffff" />
+  <circle cx="80" cy="64" r="28" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="132 44" stroke-dashoffset="-44" transform="rotate(-90 80 64)" />
+  <path d="M80 46v18l12 8" fill="none" stroke="#0f766e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

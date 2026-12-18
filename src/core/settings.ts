@@ -13,12 +13,21 @@ export interface Prefs {
   realityCheck: boolean;
   /** Hostnames where HourTag is switched off. */
   disabledSites: string[];
+  /** Keep the local weekly tally ("This week you looked at 214 hours of stuff"). */
+  keepStats: boolean;
+  /** Look of HourTag's own pages and badges. "auto" follows the system and, for badges, the page. */
+  theme: Theme;
 }
+
+export type Theme = 'auto' | 'light' | 'dark';
+const THEMES: readonly Theme[] = ['auto', 'light', 'dark'];
 
 export const DEFAULT_PREFS: Prefs = {
   hideBadges: false,
   realityCheck: true,
   disabledSites: [],
+  keepStats: true,
+  theme: 'auto',
 };
 
 const PERIODS: readonly PayPeriod[] = ['hour', 'month', 'year'];
@@ -70,6 +79,8 @@ export function sanitizePrefs(raw: unknown): Prefs {
     hideBadges: typeof r.hideBadges === 'boolean' ? r.hideBadges : DEFAULT_PREFS.hideBadges,
     realityCheck: typeof r.realityCheck === 'boolean' ? r.realityCheck : DEFAULT_PREFS.realityCheck,
     disabledSites: [...new Set(sites)].slice(0, 1000),
+    keepStats: typeof r.keepStats === 'boolean' ? r.keepStats : DEFAULT_PREFS.keepStats,
+    theme: THEMES.includes(r.theme as Theme) ? (r.theme as Theme) : DEFAULT_PREFS.theme,
   };
 }
 

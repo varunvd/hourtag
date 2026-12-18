@@ -18,6 +18,14 @@ _🎬 Demo GIF coming soon._
 2. Browse a shop. Next to each price you'll see a small badge with the hours it costs. Hover it to see the maths.
 3. That's it. Turn it off per site or hide badges from the popup any time.
 
+Extras, all optional and all on your device:
+
+- **Big prices in days and weeks**: "84h · 2.1 work weeks".
+- **Reality-check lines** on the main price: "that's 3 Fridays".
+- **Weekly tally** in the popup: "You looked at 214 hours of stuff."
+- **Share card**: a 1200×630 image of your week in hours (no prices, no pay), made locally.
+- **Light, dark or auto** theme.
+
 ## Privacy
 
 - No account, no analytics, no tracking, no remote code.

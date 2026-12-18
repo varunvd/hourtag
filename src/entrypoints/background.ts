@@ -1,8 +1,10 @@
-// Background worker: opens the welcome page on install and serves exchange rates.
+// Background worker: opens the welcome page on install, serves exchange rates and keeps the
+// local weekly tally.
 // Rates are public data fetched about once a day; no request ever contains anything about the user.
 import { fetchJson, getRates, type RatesResult } from '@/core/rates';
 import { isHourTagMessage } from '@/lib/messages';
-import { ratesItem } from '@/lib/storage';
+import { sanitizeEntries } from '@/core/stats';
+import { addSeen, ratesItem } from '@/lib/storage';
 import { injectInto, syncUserSites } from '@/lib/userSites';
 
 let inFlight: Promise<RatesResult> | null = null;
@@ -38,6 +40,10 @@ export default defineBackground(() => {
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // Only our own extension pages and content scripts can reach this listener.
     if (sender.id !== browser.runtime.id || !isHourTagMessage(message)) return false;
+    if (message.type === 'hourtag:seen') {
+      void addSeen(sanitizeEntries(message.entries));
+      return false;
+    }
     void rates().then(sendResponse, () => sendResponse({ table: null, stale: false }));
     return true; // async response
   });

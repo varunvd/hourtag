@@ -10,7 +10,7 @@
   <body>
     <main>
       <header class="brand">
-        <span class="logo" aria-hidden="true">⏳</span>
+        <img class="logo" src="/logo.svg" alt="" width="34" height="34" />
         <div>
           <h1>HourTag</h1>
           <p class="tagline">See every price in hours of your life.</p>
@@ -27,6 +27,21 @@
         <p class="ht-hint" id="detail"></p>
         <button type="button" class="ht-btn secondary small" id="edit-btn">Edit pay</button>
       </section>
+
+      <section id="week" class="panel week" aria-labelledby="week-title" hidden>
+        <h2 id="week-title" class="eyebrow">Last 7 days</h2>
+        <p class="week-big">You looked at <strong id="week-hours"></strong> of stuff.</p>
+        <p class="ht-hint" id="week-detail"></p>
+        <p class="ht-hint" id="week-top" hidden></p>
+        <div class="week-actions">
+          <button type="button" class="ht-btn small" id="share-btn">Make a share card</button>
+          <button type="button" class="link" id="clear-stats">Clear</button>
+        </div>
+      </section>
+
+      <p class="ht-hint week-empty" id="week-empty" hidden>
+        Your weekly tally starts as you browse. Go window-shopping.
+      </p>
 
       <section id="site-access" class="panel" hidden>
         <p>HourTag isn't switched on for <strong id="access-host"></strong>.</p>
@@ -53,6 +68,18 @@
           <span>Reality-check lines <span class="ht-hint">“that's 3 Fridays”</span></span>
           <input type="checkbox" id="reality-on" role="switch" />
         </label>
+        <label class="ht-switch">
+          <span>Weekly tally <span class="ht-hint">kept on this device</span></span>
+          <input type="checkbox" id="stats-on" role="switch" />
+        </label>
+        <div class="ht-switch theme-row">
+          <span id="theme-label">Theme</span>
+          <div class="seg" role="radiogroup" aria-labelledby="theme-label">
+            <label><input type="radio" name="theme" value="auto" /><span>Auto</span></label>
+            <label><input type="radio" name="theme" value="light" /><span>Light</span></label>
+            <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
+          </div>
+        </div>
       </section>
 
       <footer class="ht-hint">

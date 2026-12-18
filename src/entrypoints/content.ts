@@ -1,7 +1,9 @@
 // Runs on the supported stores (see STORE_MATCHES) and on sites the user switched on. Reads prices on the page and adds badges.
 // Nothing about the page or the user leaves the browser.
 import { Engine } from '@/content/engine';
+import { Tally } from '@/content/tally';
 import { STORE_MATCHES } from '@/lib/sites';
+import { reportSeen } from '@/lib/messages';
 import { loadPay, loadPrefs, watchPay, watchPrefs } from '@/lib/storage';
 
 export default defineContentScript({
@@ -13,10 +15,19 @@ export default defineContentScript({
     if (flag.__hourtagRunning) return;
     flag.__hourtagRunning = true;
     const [pay, prefs] = await Promise.all([loadPay(), loadPrefs()]);
-    const engine = new Engine(document, { pay, prefs });
+    let current = { pay, prefs };
+    const tally = new Tally(document, reportSeen);
+    const engine = new Engine(
+      document,
+      { pay, prefs },
+      {
+        onPriceShown: (hours, f) => {
+          if (current.prefs.keepStats) tally.add(hours, f);
+        },
+      },
+    );
     engine.start();
 
-    let current = { pay, prefs };
     const unwatchPay = watchPay((p) => {
       current = { ...current, pay: p };
       engine.update(current);
@@ -25,7 +36,13 @@ export default defineContentScript({
       current = { ...current, prefs: p };
       engine.update(current);
     });
+    const flush = () => tally.flush();
+    addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flush();
+    });
     ctx.onInvalidated(() => {
+      flush();
       unwatchPay();
       unwatchPrefs();
       engine.stop();

@@ -37,6 +37,7 @@ Useful commands:
 npm run check                         # lint, format, typecheck, unit tests
 npm run build:e2e && npm run test:e2e # end-to-end on local fixtures
 npm run zip:all && npm run lint:firefox
+npm run icons                         # re-render public/icon/*.png after editing public/logo.svg
 ```
 
 ## How prices are found

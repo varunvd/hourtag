@@ -169,3 +169,8 @@ footer p {
     grid-template-columns: 1fr;
   }
 }
+
+.brand-mark {
+  display: block;
+  margin-bottom: 10px;
+}

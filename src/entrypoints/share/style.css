@@ -1,0 +1,50 @@
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+  display: grid;
+  gap: 20px;
+}
+
+header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+header p {
+  margin: 2px 0 0;
+}
+
+figure {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  border-radius: var(--ht-radius);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 18%);
+}
+
+.panel {
+  background: var(--ht-surface);
+  border: 1px solid var(--ht-border);
+  border-radius: var(--ht-radius);
+  padding: 16px;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}

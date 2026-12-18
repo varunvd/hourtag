@@ -1,7 +1,11 @@
-import { isSiteDisabled, type Prefs, siteKey, toggleSite } from '@/core/settings';
-import { loadPay, loadPrefs, savePrefs } from '@/lib/storage';
+import { hoursPerWeekOf } from '@/core/hours';
+import { isSiteDisabled, type Prefs, siteKey, type Theme, toggleSite } from '@/core/settings';
+import { weekSummary } from '@/core/stats';
+import { clearStats, loadPay, loadPrefs, loadStats, savePrefs } from '@/lib/storage';
 import { isBuiltInStore, originPattern } from '@/lib/userSites';
 import { hourSummary, payDetail } from '@/ui/format';
+import { setTheme } from '@/ui/theme';
+import { weekText } from '@/ui/week';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -13,12 +17,13 @@ async function activeSite(): Promise<{ host: string; pattern: string } | null> {
 }
 
 async function init() {
-  const [pay, site] = await Promise.all([loadPay(), activeSite()]);
+  const [pay, site, stats] = await Promise.all([loadPay(), activeSite(), loadStats()]);
   const host = site?.host ?? null;
   const builtIn = !!host && isBuiltInStore(host);
   const granted =
     !!site && !builtIn && (await browser.permissions.contains({ origins: [site.pattern] }));
   let prefs: Prefs = await loadPrefs();
+  setTheme(prefs.theme);
 
   const openSettings = () => {
     void browser.runtime.openOptionsPage();
@@ -33,6 +38,31 @@ async function init() {
     $('summary').hidden = false;
   } else {
     $('setup').hidden = false;
+  }
+
+  const week = weekSummary(stats, new Date());
+  if (pay && prefs.keepStats && week.count > 0) {
+    const text = weekText(week, hoursPerWeekOf(pay));
+    $('week-hours').textContent = text.hours;
+    $('week-detail').textContent = [text.prices, text.equivalent, text.trend]
+      .filter(Boolean)
+      .join(' · ');
+    if (text.topDetail) {
+      $('week-top').textContent = text.topDetail;
+      $('week-top').hidden = false;
+    }
+    $('week').hidden = false;
+    $('share-btn').addEventListener('click', () => {
+      void browser.tabs.create({ url: browser.runtime.getURL('/share.html') });
+      window.close();
+    });
+    $('clear-stats').addEventListener('click', async () => {
+      await clearStats();
+      $('week').hidden = true;
+      $('week-empty').hidden = false;
+    });
+  } else if (pay && prefs.keepStats) {
+    $('week-empty').hidden = false;
   }
 
   const siteOn = $<HTMLInputElement>('site-on');
@@ -74,6 +104,23 @@ async function init() {
     prefs = { ...prefs, hideBadges: !badgesOn.checked };
     await savePrefs(prefs);
   });
+
+  const statsOn = $<HTMLInputElement>('stats-on');
+  statsOn.checked = prefs.keepStats;
+  statsOn.addEventListener('change', async () => {
+    prefs = { ...prefs, keepStats: statsOn.checked };
+    await savePrefs(prefs);
+    if (!statsOn.checked) $('week').hidden = $('week-empty').hidden = true;
+  });
+
+  for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="theme"]')) {
+    radio.checked = radio.value === prefs.theme;
+    radio.addEventListener('change', async () => {
+      prefs = { ...prefs, theme: radio.value as Theme };
+      setTheme(prefs.theme);
+      await savePrefs(prefs);
+    });
+  }
 
   realityOn.checked = prefs.realityCheck;
   realityOn.addEventListener('change', async () => {

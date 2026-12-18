@@ -134,3 +134,34 @@ test('registers the content script for sites the user has granted', async () => 
   // The test build grants localhost, so it shows up as a user-granted site.
   expect(ids.flat()).toEqual(expect.arrayContaining(['http://127.0.0.1/*']));
 });
+
+test('tallies the week and makes a share card', async () => {
+  const page = await ctx.newPage();
+  await page.goto(PAGE);
+  await expect(page.locator(BADGES)).toHaveCount(7);
+  await page.close({ runBeforeUnload: true }); // pagehide hands the batch over
+
+  const popup = await ctx.newPage();
+  await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await expect(popup.locator('#week')).toBeVisible();
+  await expect(popup.locator('#week-hours')).toHaveText(/\d+ (hours?|minutes?)/);
+  await expect(popup.locator('#week-top')).toContainText('Priciest look: AED');
+
+  // Theme picker applies at once.
+  await popup.click('.seg label:has(input[value="dark"])');
+  await expect(popup.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await popup.click('.seg label:has(input[value="auto"])');
+  await expect(popup.locator('html')).not.toHaveAttribute('data-theme');
+  await popup.close();
+
+  const share = await ctx.newPage();
+  await share.goto(`chrome-extension://${extId}/share.html`);
+  await expect(share.locator('#card-text')).toContainText('I looked at');
+  await expect(share.locator('#card-text')).not.toContainText('AED');
+  const painted = await share.locator('#card').evaluate((c: HTMLCanvasElement) => {
+    const px = c.getContext('2d')!.getImageData(600, 300, 1, 1).data;
+    return px[3]! > 0;
+  });
+  expect(painted).toBe(true);
+  await share.close();
+});

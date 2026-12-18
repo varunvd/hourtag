@@ -29,7 +29,8 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "build:e2e": "HOURTAG_E2E=1 wxt build",
     "test:e2e": "playwright test",
-    "lint:firefox": "web-ext lint -s dist/firefox-mv3"
+    "lint:firefox": "web-ext lint -s dist/firefox-mv3",
+    "icons": "node scripts/render-icons.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

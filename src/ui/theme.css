@@ -13,8 +13,10 @@
   --ht-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* Dark: when the system is dark (unless the user picked light), or when the user picked dark. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
     --ht-accent: #2dd4bf;
     --ht-accent-strong: #5eead4;
     --ht-accent-soft: #134e4a;
@@ -24,6 +26,22 @@
     --ht-text: #eceef2;
     --ht-muted: #9aa1ad;
   }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ht-accent: #2dd4bf;
+  --ht-accent-strong: #5eead4;
+  --ht-accent-soft: #134e4a;
+  --ht-bg: #121417;
+  --ht-surface: #1b1e23;
+  --ht-border: #2c3038;
+  --ht-text: #eceef2;
+  --ht-muted: #9aa1ad;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 * {
@@ -63,9 +81,13 @@ select {
 }
 
 @media (prefers-color-scheme: dark) {
-  .ht-btn {
+  :root:not([data-theme='light']) .ht-btn:not(.secondary) {
     color: #04201d;
   }
+}
+
+:root[data-theme='dark'] .ht-btn:not(.secondary) {
+  color: #04201d;
 }
 
 .ht-btn:hover {
@@ -151,4 +173,13 @@ select {
 .ht-switch input:focus-visible {
   outline: 2px solid var(--ht-accent);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

@@ -189,7 +189,10 @@ export class Engine {
       while (this.queue.length && performance.now() - start < SLICE_MS) {
         const chunk = this.queue.splice(0, CHUNK).filter((f) => f.el.isConnected);
         // Read phase first (styles), then write phase (DOM), so the browser lays out once.
-        const themes = chunk.map((f) => (this.badges.has(f.el) ? null : themeFor(f.el)));
+        const forced = this.settings.prefs.theme;
+        const themes = chunk.map((f) =>
+          this.badges.has(f.el) ? null : forced === 'auto' ? themeFor(f.el) : forced,
+        );
         const sizes = chunk.map((f) => (f.primary ? fontSize(f.el) : 0));
         chunk.forEach((f, i) => {
           if (this.badges.size >= MAX_BADGES && !this.badges.has(f.el)) return;

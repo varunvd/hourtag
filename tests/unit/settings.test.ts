@@ -66,6 +66,15 @@ describe('prefs', () => {
     });
   });
 
+  it('keeps a valid theme and the tally switch', () => {
+    expect(sanitizePrefs({ theme: 'dark', keepStats: false })).toEqual({
+      ...DEFAULT_PREFS,
+      theme: 'dark',
+      keepStats: false,
+    });
+    expect(sanitizePrefs({ theme: 'neon', keepStats: 'no' })).toEqual(DEFAULT_PREFS);
+  });
+
   it('turns sites off and on, ignoring www', () => {
     const off = toggleSite(DEFAULT_PREFS, 'www.Amazon.ae', true);
     expect(isSiteDisabled(off, 'amazon.ae')).toBe(true);

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Share your week · HourTag</title>
+    <link rel="stylesheet" href="@/ui/theme.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="/logo.svg" width="36" height="36" alt="" />
+        <div>
+          <h1>Your week, in hours</h1>
+          <p class="ht-hint">
+            Made on your device. The card shows hours only: no prices, no pay, no sites.
+          </p>
+        </div>
+      </header>
+
+      <figure>
+        <canvas
+          id="card"
+          width="1200"
+          height="630"
+          role="img"
+          aria-describedby="card-text"
+        ></canvas>
+        <figcaption id="card-text" class="ht-hint"></figcaption>
+      </figure>
+
+      <p id="empty" class="panel" hidden>
+        Nothing tallied in the last 7 days yet. Browse a shop or two, then come back.
+      </p>
+
+      <div class="actions" id="actions">
+        <button type="button" class="ht-btn" id="download">Download PNG</button>
+        <button type="button" class="ht-btn secondary" id="copy">Copy image</button>
+        <span id="status" class="ht-hint" role="status"></span>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
