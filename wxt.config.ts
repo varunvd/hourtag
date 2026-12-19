@@ -12,7 +12,9 @@ export default defineConfig({
   manifestVersion: 3,
   manifest: ({ browser }) => ({
     name: 'HourTag',
-    description: 'See every price in hours of your life.',
+    // Same text as the short description in launch/store-listings.md (checked by a test).
+    description:
+      "See every price in hours of your life: how long you'd work to pay for things on shopping sites. No account, no tracking.",
     // storage: pay and prefs, locally. activeTab: lets the popup read the current site's name.
     // scripting: runs HourTag on shops the user switches on, one site at a time.
     permissions: ['storage', 'activeTab', 'scripting'],
@@ -42,5 +44,14 @@ export default defineConfig({
   zip: {
     artifactTemplate: 'hourtag-{{version}}-{{browser}}.zip',
     sourcesTemplate: 'hourtag-{{version}}-sources.zip',
+    // The sources zip is for store reviewers: extension code only, no site or launch images.
+    excludeSources: [
+      'marketing/**',
+      'site/**',
+      'launch/**',
+      'dist-site/**',
+      'dist-e2e/**',
+      'test-results/**',
+    ],
   },
 });

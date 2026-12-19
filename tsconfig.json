@@ -7,5 +7,5 @@
     "noFallthroughCasesInSwitch": true,
     "verbatimModuleSyntax": true
   },
-  "include": [".wxt/wxt.d.ts", "src", "tests", "*.config.ts"]
+  "include": [".wxt/wxt.d.ts", "src", "site", "tests", "*.config.ts"]
 }

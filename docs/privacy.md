@@ -1,4 +1,4 @@
-# HourTag privacy policy (draft)
+# HourTag privacy policy
 
 _Last updated: 18 December 2026_
 

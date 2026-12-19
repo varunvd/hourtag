@@ -30,7 +30,10 @@
     "build:e2e": "HOURTAG_E2E=1 wxt build",
     "test:e2e": "playwright test",
     "lint:firefox": "web-ext lint -s dist/firefox-mv3",
-    "icons": "node scripts/render-icons.mjs"
+    "icons": "node scripts/render-icons.mjs",
+    "site:dev": "vite site --config site/vite.config.ts",
+    "site:build": "vite build --config site/vite.config.ts",
+    "marketing": "npm run site:build && npm run build:e2e && node scripts/render-marketing.mjs && npm run site:build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -41,6 +44,7 @@
     "prettier": "^3.10.3",
     "typescript": "~6.0",
     "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2",
     "web-ext": "^10.10.0",
     "wxt": "^0.21.5"

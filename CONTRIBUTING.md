@@ -38,6 +38,8 @@ npm run check                         # lint, format, typecheck, unit tests
 npm run build:e2e && npm run test:e2e # end-to-end on local fixtures
 npm run zip:all && npm run lint:firefox
 npm run icons                         # re-render public/icon/*.png after editing public/logo.svg
+npm run site:dev                      # landing page with the live demo (site/)
+npm run marketing                     # re-render store, Product Hunt and social images
 ```
 
 ## How prices are found

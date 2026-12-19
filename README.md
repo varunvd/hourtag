@@ -10,7 +10,7 @@ HourTag is a small browser extension that puts a tag next to prices on shopping 
 
 _🎬 Demo GIF coming soon._
 
-> **Status:** early development. Not in any store yet.
+> **Status:** ready for launch, not in any store yet. Website (once deployed): https://varunvd.github.io/hourtag/
 
 ## How it works
 

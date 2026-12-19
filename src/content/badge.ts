@@ -15,13 +15,13 @@ export interface BadgeView {
 }
 
 const BADGE_CSS = `
-:host { all: initial; display: inline-flex; align-items: center; gap: 6px; vertical-align: middle;
+:host { all: initial; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; vertical-align: middle; max-width: 100%;
   margin-inline-start: 6px; font: 600 12px/1.2 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .b { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 6px; border-radius: 999px;
   background: #e7f7f4; color: #0b5d57; border: 1px solid #a7e3d9; white-space: nowrap; cursor: help;
   letter-spacing: 0; text-transform: none; font-style: normal; }
 .b svg { width: 11px; height: 11px; flex: none; }
-.r { color: #4b5563; font-weight: 500; font-style: italic; white-space: nowrap; }
+.r { color: #4b5563; font-weight: 500; font-style: italic; }
 :host([data-theme="dark"]) .b { background: #12423e; color: #ccfbf1; border-color: #2a7d73; }
 :host([data-theme="dark"]) .r { color: #c7ccd4; }
 :host(:focus-visible) { outline: none; }
